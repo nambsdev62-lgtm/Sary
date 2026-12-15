@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="mg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<style>
+:root{--bg:#0B0B14;--card:#151524;--line:#26263C;--text:#F4F3FF;--muted:#9C9AB8;--a:#7C4DFF;--b:#22D3EE}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(120% 60% at 50% -10%,#231650 0%,var(--bg) 70%) fixed var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif;padding:20px 18px 32px;min-height:100vh;user-select:none}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--a),var(--b));display:flex;align-items:center;justify-content:center;gap:3px}
+.logo i{width:3px;border-radius:3px;background:#fff}
+h1{font-size:19px;letter-spacing:.2px}
+header p{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px}
+.center{text-align:center}
+h2{font-size:21px;margin-bottom:6px}
+.muted{color:var(--muted);font-size:13px}
+button{font:600 15px system-ui,sans-serif;border:0;border-radius:15px;padding:15px;width:100%;color:#fff;background:var(--line);margin-top:10px}
+button.main{background:linear-gradient(100deg,var(--a),#4F6BFF 55%,#1BB8D8);box-shadow:0 10px 28px -12px var(--a)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.4;box-shadow:none}
+.drop{border:1.5px dashed #3B3766;border-radius:22px;padding:38px 20px;text-align:center}
+.wave{height:54px;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:18px}
+.wave i{width:5px;border-radius:5px;background:linear-gradient(var(--a),var(--b));height:30%}
+.busy .wave i{animation:w 1s ease-in-out infinite}
+@keyframes w{50%{height:100%}}
+.file{display:flex;gap:13px;align-items:center}
+.note{flex:none;width:46px;height:46px;border-radius:14px;background:#211C41;display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--b)}
+.file b{display:block;word-break:break-word}
+.ring{width:190px;height:190px;border-radius:50%;margin:6px auto 18px;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--a) 0,var(--b) var(--p),var(--line) var(--p))}
+.ring div{width:162px;height:162px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700}
+.track{display:flex;align-items:center;gap:13px}
+.track .play{flex:none;width:52px;height:52px;border-radius:50%;margin:0;padding:0;background:linear-gradient(135deg,var(--a),var(--b))}
+.track .info{flex:1;min-width:0}
+.track input[type=range]{width:100%;accent-color:var(--a);margin-top:8px}
+.check{width:26px;height:26px;accent-color:var(--a)}
+.tag{display:inline-block;font-size:11px;font-weight:700;color:var(--b);border:1px solid #1D5763;border-radius:20px;padding:2px 10px;margin-bottom:10px}
+.err{border-color:#6D2B45}
+section{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><i style="height:10px"></i><i style="height:22px"></i><i style="height:15px"></i><i style="height:8px"></i></div>
+  <div><h1>Nambs Instru</h1><p>Voix sy instru, tsy mila internet</p></div>
+</header>
+
+<section id="idle">
+  <div class="drop">
+    <div class="wave"><i style="height:30%"></i><i style="height:65%"></i><i style="height:100%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:40%"></i><i style="height:25%"></i></div>
+    <h2>Esory ny feo</h2>
+    <p class="muted">Misafidiana hira ao amin'ny téléphone</p>
+    <button class="main" onclick="Android.pick()">Misafidy audio</button>
+  </div>
+</section>
+
+<section id="ready">
+  <div class="card file"><div class="note">♪</div><div><b class="fname"></b><span class="muted" id="dur"></span></div></div>
+  <button class="main" onclick="Android.start(false)">Sarahina ny hira manontolo</button>
+  <button onclick="Android.start(true)">Andramana 30 s</button>
+  <p class="muted center" style="margin-top:12px">Andramo aloha ny 30 s hahafantarana ny hafainganan'ny téléphone.</p>
+  <button class="ghost" onclick="Android.pick()">Audio hafa</button>
+</section>
+
+<section id="running" class="busy">
+  <div class="card center">
+    <div class="ring" id="ring" style="--p:0%"><div id="pct">0%</div></div>
+    <h2 id="phase"></h2>
+    <p class="muted fname"></p>
+    <p class="muted" id="time" style="margin-top:8px"></p>
+    <div class="wave" style="margin:18px 0 0;height:34px"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i><i style="animation-delay:.6s"></i></div>
+  </div>
+  <p class="muted center">Azonao atao ny mampiasa app hafa mandritra izany.</p>
+  <button class="ghost" onclick="Android.cancel()">Ajanony</button>
+</section>
+
+<section id="done">
+  <div class="center" style="margin-bottom:16px">
+    <span class="tag" id="tag"></span>
+    <h2>Vita!</h2>
+    <p class="muted fname"></p>
+    <p class="muted" id="took"></p>
+  </div>
+  <div class="card track" data-t="instru">
+    <button class="play" aria-label="Lecture instru">▶</button>
+    <div class="info"><b>Instru</b><input type="range" min="0" max="1000" value="0" aria-label="Position instru"></div>
+    <input type="checkbox" class="check" checked aria-label="Tehirizina instru">
+  </div>
+  <div class="card track" data-t="voix">
+    <button class="play" aria-label="Lecture voix">▶</button>
+    <div class="info"><b>Voix</b><input type="range" min="0" max="1000" value="0" aria-label="Position voix"></div>
+    <input type="checkbox" class="check" aria-label="Tehirizina voix">
+  </div>
+  <button class="main" id="save">Tehirizina ny voamarika</button>
+  <button id="full" onclick="Android.start(false)">Sarahina ny hira manontolo</button>
+  <button class="ghost" onclick="Android.pick()">Audio hafa</button>
+</section>
+
+<section id="error">
+  <div class="card center err"><h2>Nisy olana</h2><p class="muted" id="msg"></p></div>
+  <button class="main" onclick="Android.start(false)">Andramo indray</button>
+  <button class="ghost" onclick="Android.pick()">Audio hafa</button>
+</section>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+function fmt(ms){const s=Math.round(ms/1000),m=Math.floor(s/60);return m?m+' min '+String(s%60).padStart(2,'0')+' s':s+' s'}
+let last={};
+function render(){
+  const s=JSON.parse(Android.state());
+  if(!s.state)return;
+  if(s.state!==last.state){$$('section').forEach(e=>e.style.display=e.id===s.state?'block':'none');scrollTo(0,0)}
+  last=s;
+  $$('.fname').forEach(e=>e.textContent=s.name);
+  $('#dur').textContent=s.duration?fmt(s.duration):'';
+  if(s.state==='running'){
+    const p=s.total?Math.floor(100*s.done/s.total):0;
+    $('#ring').style.setProperty('--p',p+'%');
+    $('#pct').textContent=p+'%';
+    $('#phase').textContent=s.phase;
+    $('#time').textContent='Lasa: '+fmt(s.elapsed)+(s.remaining>=0?' · Sisa: ~'+fmt(s.remaining):'');
+  }
+  if(s.state==='done'){
+    $('#tag').textContent=s.preview?'ANDRANA 30 S':'HIRA MANONTOLO';
+    $('#full').style.display=s.preview?'block':'none';
+    let t='Naharitra '+fmt(s.elapsed);
+    // 254976 : échantillons traités par bloc
+    if(s.preview&&s.duration>30000&&s.total)t+=' · hira manontolo: ~'+fmt(s.infer/s.total*Math.ceil(s.duration*44.1/254976));
+    $('#took').textContent=t;
+    $$('.track').forEach(c=>{
+      const k=c.dataset.t,r=c.querySelector('input[type=range]');
+      c.querySelector('.play').textContent=s.playing===k?'❚❚':'▶';
+      if(document.activeElement!==r)r.value=s.current===k?s.position*1000:0;
+    });
+  }
+  if(s.state==='error')$('#msg').textContent=s.message;
+}
+$$('.track').forEach(c=>{
+  const k=c.dataset.t,r=c.querySelector('input[type=range]');
+  c.querySelector('.play').onclick=()=>{Android.play(k);render()};
+  r.onchange=()=>{if(last.current!==k)Android.play(k);Android.seek(r.value/1000);r.blur()};
+  c.querySelector('.check').onchange=()=>$('#save').disabled=!$$('.check').some(x=>x.checked);
+});
+$('#save').onclick=()=>Android.save($$('.track').filter(c=>c.querySelector('.check').checked).map(c=>c.dataset.t).join(','));
+render();setInterval(render,500);
+</script>
+</body>
+</html>

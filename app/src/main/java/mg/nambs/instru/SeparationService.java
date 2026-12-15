@@ -68,15 +68,15 @@ public class SeparationService extends Service {
         return START_NOT_STICKY;
     }
 
-    private File modelFile() throws Exception {
-        File f = new File(getFilesDir(), "model.onnx");
+    private File modelFile(String asset) throws Exception {
+        File f = new File(getFilesDir(), asset);
         long size;
-        try (android.content.res.AssetFileDescriptor fd = getAssets().openFd("model.onnx")) {
+        try (android.content.res.AssetFileDescriptor fd = getAssets().openFd(asset)) {
             size = fd.getLength();
         }
         if (f.length() != size) {
             File tmp = new File(getFilesDir(), "model.tmp");
-            try (InputStream in = getAssets().open("model.onnx"); OutputStream out = new FileOutputStream(tmp)) {
+            try (InputStream in = getAssets().open(asset); OutputStream out = new FileOutputStream(tmp)) {
                 byte[] buf = new byte[1 << 16];
                 int k;
                 while ((k = in.read(buf)) > 0) out.write(buf, 0, k);
@@ -127,17 +127,41 @@ public class SeparationService extends Service {
             }
 
             if (Job.mode.equals("fast")) {
-                Job.phase = "sep";
-                Job.inferStart = SystemClock.elapsedRealtime();
-                try (RandomAccessFile in = new RandomAccessFile(pcm, "r");
-                     Wav inst = new Wav(new File(getCacheDir(), "instru.wav"));
-                     Wav voc = new Wav(new File(getCacheDir(), "voix.wav"))) {
-                    boolean ok = FastMode.separate(reader(in), from, length,
-                            (il, ir, vl, vr, c) -> { inst.write(il, ir, c); voc.write(vl, vr, c); },
-                            listener(nm));
-                    Job.inferMs = SystemClock.elapsedRealtime() - Job.inferStart;
-                    Job.elapsedMs = SystemClock.elapsedRealtime() - Job.startedAt;
-                    if (!ok) { Job.state = "ready"; return; }
+                Job.phase = "model";
+                OrtEnvironment fenv = OrtEnvironment.getEnvironment();
+                try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
+                    options.setIntraOpNumThreads(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors())));
+                    try (OrtSession sv = fenv.createSession(modelFile("spleeter_vocals.onnx").getAbsolutePath(), options);
+                         OrtSession sa = fenv.createSession(modelFile("spleeter_acc.onnx").getAbsolutePath(), options);
+                         RandomAccessFile in = new RandomAccessFile(pcm, "r");
+                         Wav inst = new Wav(new File(getCacheDir(), "instru.wav"));
+                         Wav voc = new Wav(new File(getCacheDir(), "voix.wav"))) {
+                        String nv = sv.getInputNames().iterator().next(), na = sa.getInputNames().iterator().next();
+                        FloatBuffer buf = ByteBuffer.allocateDirect(2 * Spleeter.FRAMES * Spleeter.BINS * 4)
+                                .order(ByteOrder.nativeOrder()).asFloatBuffer();
+                        long[] shape = {2, 1, Spleeter.FRAMES, Spleeter.BINS};
+                        Spleeter.Model model = (input, outV, outA) -> {
+                            buf.rewind();
+                            buf.put(input);
+                            buf.rewind();
+                            try (OnnxTensor t = OnnxTensor.createTensor(fenv, buf, shape)) {
+                                try (OrtSession.Result res = sv.run(Collections.singletonMap(nv, t))) {
+                                    ((OnnxTensor) res.get(0)).getFloatBuffer().get(outV);
+                                }
+                                try (OrtSession.Result res = sa.run(Collections.singletonMap(na, t))) {
+                                    ((OnnxTensor) res.get(0)).getFloatBuffer().get(outA);
+                                }
+                            }
+                        };
+                        Job.phase = "sep";
+                        Job.inferStart = SystemClock.elapsedRealtime();
+                        boolean ok = Spleeter.separate(reader(in), from, length, model,
+                                (il, ir, vl, vr, c) -> { inst.write(il, ir, c); voc.write(vl, vr, c); },
+                                listener(nm));
+                        Job.inferMs = SystemClock.elapsedRealtime() - Job.inferStart;
+                        Job.elapsedMs = SystemClock.elapsedRealtime() - Job.startedAt;
+                        if (!ok) { Job.state = "ready"; return; }
+                    }
                 }
                 Job.state = "done";
                 return;
@@ -148,7 +172,7 @@ public class SeparationService extends Service {
             try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
                 options.setIntraOpNumThreads(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors())));
                 options.setCPUArenaAllocator(false);
-                try (OrtSession session = env.createSession(modelFile().getAbsolutePath(), options);
+                try (OrtSession session = env.createSession(modelFile("model.onnx").getAbsolutePath(), options);
                      RandomAccessFile in = new RandomAccessFile(pcm, "r");
                      Wav inst = new Wav(new File(getCacheDir(), "instru.wav"));
                      Wav voc = new Wav(new File(getCacheDir(), "voix.wav"))) {

@@ -21,7 +21,7 @@ jobs:
       - name: Test DSP
         run: |
           mkdir -p /tmp/t
-          javac -d /tmp/t app/src/main/java/mg/nambs/instru/{Fft,Stft,Separator,Resampler,FastMode}.java tests/CoreTest.java
+          javac -d /tmp/t app/src/main/java/mg/nambs/instru/{Fft,FftPow2,Stft,Separator,Resampler,Spleeter}.java tests/CoreTest.java
           java -cp /tmp/t CoreTest
       - name: Download model
         run: |
@@ -29,6 +29,14 @@ jobs:
           F=app/src/main/assets/model.onnx
           curl -fL --retry 3 -o $F https://huggingface.co/seanghay/uvr_models/resolve/main/UVR-MDX-NET-Inst_HQ_3.onnx
           echo "317554b07fe1ea5279a77f2b1520a41ea4b93432560c4ffd08792c30fddf9adc  $F" | sha256sum -c
+      - name: Download Spleeter (fast mode)
+        run: |
+          curl -fL --retry 3 -o spleeter.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/source-separation-models/sherpa-onnx-spleeter-2stems-fp16.tar.bz2
+          echo "d54561979bd2e08a51e7dbd99ac36bb47564e089eefd403636dbca93e811bba2  spleeter.tar.bz2" | sha256sum -c
+          tar -xjf spleeter.tar.bz2
+          cp sherpa-onnx-spleeter-2stems-fp16/vocals.fp16.onnx app/src/main/assets/spleeter_vocals.onnx
+          cp sherpa-onnx-spleeter-2stems-fp16/accompaniment.fp16.onnx app/src/main/assets/spleeter_acc.onnx
+          ls -l app/src/main/assets
       - name: Build
         run: gradle assembleDebug --no-daemon
       - name: Rename

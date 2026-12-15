@@ -2,7 +2,11 @@
 
 App Android manasaraka **voix** sy **instru**, ao amin'ny téléphone ihany (tsy mila internet).
 Fiteny : Malagasy, Français, English. Namboarin'i **Sitraka Nambinintsoa**.
-Modèle (fanamboarana lalina) : UVR-MDX-NET Inst HQ 3, avy amin'ny Ultimate Vocal Remover.
+Azo ampiasaina ny **audio** (MP3, WAV, M4A...) sy ny **video** (MP4...) : alaina ny feo ao anatiny.
+
+Fanamboarana roa :
+- **Lalina** : UVR-MDX-NET Inst HQ 3 (Ultimate Vocal Remover). Vokatra tsara, ela (~30 min).
+- **Tsotra** : Spleeter 2 stems (Deezer, modèle ONNX avy amin'ny sherpa-onnx). Haingana, kalitao ambany kokoa.
 Android 8 farafahakeliny.
 
 ## Rohy fampidinana mivantana

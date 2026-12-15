@@ -67,30 +67,52 @@ public class CoreTest {
         check(max[0] < 2e-3, "reconstruction STFT, erreur " + max[0]);
         check(max[1] < 1e-5, "instru + voix = original");
 
-        // 3. Mode tsotra : le centre (1000 Hz) disparaît, la basse centrale (60 Hz) et les côtés restent
-        final int n2 = 44100 * 6;
+        // 3. FFT radix-2 contre DFT directe
+        int n4 = 64; float[] qr = new float[n4], qi = new float[n4]; double[] qa = new double[n4], qb = new double[n4];
+        for (int i = 0; i < n4; i++) { qa[i] = qr[i] = rnd.nextFloat() - .5f; qb[i] = qi[i] = rnd.nextFloat() - .5f; }
+        new FftPow2(n4).transform(qr, qi, false);
+        double e4 = 0;
+        for (int k = 0; k < n4; k++) {
+            double sr = 0, si = 0;
+            for (int i = 0; i < n4; i++) {
+                double p = -2 * Math.PI * i * k / n4;
+                sr += qa[i] * Math.cos(p) - qb[i] * Math.sin(p);
+                si += qa[i] * Math.sin(p) + qb[i] * Math.cos(p);
+            }
+            e4 = Math.max(e4, Math.abs(sr - qr[k]) + Math.abs(si - qi[k]));
+        }
+        check(e4 < 1e-4, "FFT radix-2, erreur " + e4);
+
+        // 4. Mode tsotra (Spleeter) avec un faux modèle : voix = 0,3 x, instru = 0,9 x  =>  masques 0,1 / 0,9
+        //    Doit reconstruire 0,1 x (voix) et 0,9 x (instru) sur tout le signal, y compris 15 kHz (bins hautes) et au-delà d'un bloc.
+        final int n2 = 44100 * 30 + 77;
         final float[] fl = new float[n2], fr = new float[n2];
         for (int i = 0; i < n2; i++) {
             double t = i / 44100.0;
-            float centre = (float) (0.3 * Math.sin(2 * Math.PI * 1000 * t));
-            float bass = (float) (0.3 * Math.sin(2 * Math.PI * 60 * t));
-            fl[i] = centre + bass + (float) (0.3 * Math.sin(2 * Math.PI * 440 * t));
-            fr[i] = centre + bass + (float) (0.3 * Math.sin(2 * Math.PI * 660 * t));
+            fl[i] = (float) (0.3 * Math.sin(2 * Math.PI * 440 * t) + 0.2 * Math.sin(2 * Math.PI * 15000 * t) + 0.1 * (rnd.nextFloat() - .5f));
+            fr[i] = (float) (0.3 * Math.sin(2 * Math.PI * 660 * t) + 0.2 * Math.sin(2 * Math.PI * 9000 * t) + 0.1 * (rnd.nextFloat() - .5f));
         }
-        final float[] io = new float[n2], vo = new float[n2];
         final int[] q = {0};
-        FastMode.separate((s, c, dl, dr, o) -> { System.arraycopy(fl, (int) s, dl, o, c); System.arraycopy(fr, (int) s, dr, o, c); },
-            0, n2, (il, ir, vl, vr, c) -> { System.arraycopy(il, 0, io, q[0], c); System.arraycopy(vl, 0, vo, q[0], c); q[0] += c; },
+        final double[] worst = {0, 0};
+        Spleeter.separate((s, c, dl, dr, o) -> { System.arraycopy(fl, (int) s, dl, o, c); System.arraycopy(fr, (int) s, dr, o, c); },
+            0, n2,
+            (in, voc, acc) -> { for (int i = 0; i < in.length; i++) { voc[i] = 0.3f * in[i]; acc[i] = 0.9f * in[i]; } },
+            (il, ir, vl, vr, c) -> {
+                for (int i = 0; i < c; i++) {
+                    int p = q[0] + i;
+                    worst[0] = Math.max(worst[0], Math.abs(il[i] - 0.9 * fl[p]));
+                    worst[0] = Math.max(worst[0], Math.abs(ir[i] - 0.9 * fr[p]));
+                    worst[1] = Math.max(worst[1], Math.abs(vl[i] - 0.1 * fl[p]));
+                    worst[1] = Math.max(worst[1], Math.abs(vr[i] - 0.1 * fr[p]));
+                }
+                q[0] += c;
+            },
             new Separator.Listener() { public void progress(int d, int t) {} public boolean cancelled() { return false; } });
-        check(q[0] == n2, "tsotra : longueur conservée");
-        double c1 = amp(io, 1000), b1 = amp(io, 60), s1 = amp(io, 440), v1 = amp(vo, 1000), vb = amp(vo, 60);
-        System.out.printf("      instru: 1000Hz=%.3f 60Hz=%.3f 440Hz=%.3f | voix: 1000Hz=%.3f 60Hz=%.3f%n", c1, b1, s1, v1, vb);
-        check(c1 < 0.01, "tsotra : voix du centre retirée");
-        check(b1 > 0.27, "tsotra : basse conservée");
-        check(s1 > 0.13, "tsotra : instrument latéral conservé");
-        check(v1 > 0.29 && vb < 0.02, "tsotra : piste voix");
+        check(q[0] == n2, "tsotra : longueur conservée " + q[0]);
+        System.out.printf("      erreur max instru %.2e, voix %.2e%n", worst[0], worst[1]);
+        check(worst[0] < 2e-4 && worst[1] < 2e-4, "tsotra : reconstruction des deux pistes (3 blocs)");
 
-        // 4. Rééchantillonnage 48000 -> 44100
+        // 5. Rééchantillonnage 48000 -> 44100
         final int[] m = {0};
         final double[] e = {0};
         Resampler rs = new Resampler(48000, 44100, (x, y) -> {

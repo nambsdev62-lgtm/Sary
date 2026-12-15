@@ -2,3 +2,5 @@ build/
 app/build/
 .gradle/
 *.onnx
+*.tar.bz2
+sherpa-onnx-spleeter-*/

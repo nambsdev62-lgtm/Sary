@@ -33,7 +33,7 @@ final class AudioDecoder {
                     break;
                 }
             }
-            if (format == null) throw new IOException("Tsy misy audio ao amin'io fichier io.");
+            if (format == null) throw new IOException("errNoAudio");
             codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME));
             codec.configure(format, null, null, 0);
             codec.start();
@@ -96,7 +96,7 @@ final class AudioDecoder {
                 }
             }
             if (resampler != null) resampler.finish();
-            if (frames[0] == 0) throw new IOException("Tsy voavaky ilay audio.");
+            if (frames[0] == 0) throw new IOException("errDecode");
             return frames[0];
         } finally {
             if (codec != null) codec.release();

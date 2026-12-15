@@ -33,6 +33,11 @@ public class SeparationService extends Service {
 
     static boolean isBusy() { return busy; }
 
+    private String tr(String mg, String fr, String en) {
+        String l = getSharedPreferences("nambs", MODE_PRIVATE).getString("lang", "mg");
+        return l.equals("fr") ? fr : l.equals("en") ? en : mg;
+    }
+
     @Override
     public IBinder onBind(Intent i) { return null; }
 
@@ -52,8 +57,8 @@ public class SeparationService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Traitement", NotificationManager.IMPORTANCE_LOW));
-        Notification n = notification("Manomana…");
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, tr("Fanamboarana", "Traitement", "Processing"), NotificationManager.IMPORTANCE_LOW));
+        Notification n = notification(tr("Manomana…", "Préparation…", "Getting ready…"));
         if (Build.VERSION.SDK_INT >= 29) startForeground(ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         else startForeground(ID, n);
         if (!busy) {
@@ -76,9 +81,33 @@ public class SeparationService extends Service {
                 int k;
                 while ((k = in.read(buf)) > 0) out.write(buf, 0, k);
             }
-            if (!tmp.renameTo(f)) throw new Exception("Tsy voaomana ny modèle.");
+            if (!tmp.renameTo(f)) throw new Exception("errModel");
         }
         return f;
+    }
+
+    private static Separator.Source reader(RandomAccessFile in) {
+        return (start, count, l, r, offset) -> {
+            byte[] raw = new byte[count * 8];
+            in.seek(start * 8);
+            in.readFully(raw);
+            ByteBuffer b = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
+            for (int i = 0; i < count; i++) {
+                l[offset + i] = b.getFloat();
+                r[offset + i] = b.getFloat();
+            }
+        };
+    }
+
+    private Separator.Listener listener(NotificationManager nm) {
+        return new Separator.Listener() {
+            public void progress(int done, int total) {
+                Job.done = done;
+                Job.total = total;
+                nm.notify(ID, notification(tr("Manasaraka… ", "Séparation… ", "Separating… ") + (100 * done / Math.max(1, total)) + " %"));
+            }
+            public boolean cancelled() { return Job.cancel; }
+        };
     }
 
     private void work() {
@@ -88,7 +117,7 @@ public class SeparationService extends Service {
         File pcm = new File(getCacheDir(), "input.pcm");
         NotificationManager nm = getSystemService(NotificationManager.class);
         try {
-            Job.phase = "Mamaky ny audio…";
+            Job.phase = "read";
             long frames = AudioDecoder.decode(this, Job.uri, pcm);
             if (Job.cancel) { Job.state = "ready"; return; }
             long from = 0, length = frames;
@@ -97,7 +126,24 @@ public class SeparationService extends Service {
                 from = Math.min(frames - length, frames / 3); // passage où la voix est probable
             }
 
-            Job.phase = "Manomana ny modèle…";
+            if (Job.mode.equals("fast")) {
+                Job.phase = "sep";
+                Job.inferStart = SystemClock.elapsedRealtime();
+                try (RandomAccessFile in = new RandomAccessFile(pcm, "r");
+                     Wav inst = new Wav(new File(getCacheDir(), "instru.wav"));
+                     Wav voc = new Wav(new File(getCacheDir(), "voix.wav"))) {
+                    boolean ok = FastMode.separate(reader(in), from, length,
+                            (il, ir, vl, vr, c) -> { inst.write(il, ir, c); voc.write(vl, vr, c); },
+                            listener(nm));
+                    Job.inferMs = SystemClock.elapsedRealtime() - Job.inferStart;
+                    Job.elapsedMs = SystemClock.elapsedRealtime() - Job.startedAt;
+                    if (!ok) { Job.state = "ready"; return; }
+                }
+                Job.state = "done";
+                return;
+            }
+
+            Job.phase = "model";
             OrtEnvironment env = OrtEnvironment.getEnvironment();
             try (OrtSession.SessionOptions options = new OrtSession.SessionOptions()) {
                 options.setIntraOpNumThreads(Math.max(1, Math.min(4, Runtime.getRuntime().availableProcessors())));
@@ -111,16 +157,7 @@ public class SeparationService extends Service {
                             .order(ByteOrder.nativeOrder()).asFloatBuffer();
                     long[] shape = {1, 4, Stft.DIM_F, Stft.DIM_T};
 
-                    Separator.Source source = (start, count, l, r, offset) -> {
-                        byte[] raw = new byte[count * 8];
-                        in.seek(start * 8);
-                        in.readFully(raw);
-                        ByteBuffer b = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
-                        for (int i = 0; i < count; i++) {
-                            l[offset + i] = b.getFloat();
-                            r[offset + i] = b.getFloat();
-                        }
-                    };
+                    Separator.Source source = reader(in);
                     Separator.Model model = (input, output) -> {
                         tensorBuf.rewind();
                         tensorBuf.put(input);
@@ -131,21 +168,14 @@ public class SeparationService extends Service {
                         }
                     };
 
-                    Job.phase = "Manasaraka ny feo…";
+                    Job.phase = "sep";
                     Job.inferStart = SystemClock.elapsedRealtime();
                     boolean ok = Separator.separate(source, from, length, model,
                             (il, ir, vl, vr, c) -> {
                                 inst.write(il, ir, c);
                                 voc.write(vl, vr, c);
                             },
-                            new Separator.Listener() {
-                                public void progress(int done, int total) {
-                                    Job.done = done;
-                                    Job.total = total;
-                                    nm.notify(ID, notification("Manasaraka… " + (100 * done / Math.max(1, total)) + " %"));
-                                }
-                                public boolean cancelled() { return Job.cancel; }
-                            });
+                            listener(nm));
                     Job.elapsedMs = SystemClock.elapsedRealtime() - Job.startedAt;
                     Job.inferMs = SystemClock.elapsedRealtime() - Job.inferStart;
                     if (!ok) { Job.state = "ready"; return; }
@@ -154,7 +184,7 @@ public class SeparationService extends Service {
             Job.state = "done"; // après fermeture des WAV
         } catch (Throwable e) {
             Job.message = e instanceof OutOfMemoryError
-                    ? "Tsy ampy ny mémoire. Akatony ny app hafa dia andramo indray."
+                    ? "errMem"
                     : String.valueOf(e.getMessage());
             Job.state = "error";
         } finally {

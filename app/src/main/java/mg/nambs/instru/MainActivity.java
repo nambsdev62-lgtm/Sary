@@ -113,11 +113,11 @@ public class MainActivity extends Activity {
                 for (String track : which.split(",")) {
                     if (!track.equals("instru") && !track.equals("voix")) continue;
                     export(new File(getCacheDir(), track + ".wav"),
-                            base + " - " + track + (Job.preview ? " 30s" : "") + ".wav");
+                            base + " - " + track + (Job.mode.equals("fast") ? " vetivety" : "") + (Job.preview ? " 30s" : "") + ".wav");
                 }
-                toast("Voatahiry ao amin'ny Music/NambsInstru");
+                Job.toast = "saved";
             } catch (Exception e) {
-                toast("Tsy voatahiry : " + e.getMessage());
+                Job.toast = "saveFail:" + e.getMessage();
             }
         }).start();
     }
@@ -162,14 +162,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void start(boolean preview) {
+        public void start(String mode, boolean preview) {
             if (Job.uri == null || SeparationService.isBusy()) return;
             stopPlayer();
-            Job.preview = preview;
+            Job.mode = mode.equals("fast") ? "fast" : "deep";
+            Job.preview = preview && Job.mode.equals("deep");
             Job.cancel = false;
             Job.done = 0;
             Job.total = 0;
-            Job.phase = "Manomana…";
+            Job.phase = "wait";
             Job.startedAt = SystemClock.elapsedRealtime();
             Job.state = "running";
             runOnUiThread(() -> startForegroundService(new Intent(MainActivity.this, SeparationService.class)));
@@ -177,6 +178,18 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void cancel() { Job.cancel = true; }
+
+        @JavascriptInterface
+        public String lang() { return getSharedPreferences("nambs", MODE_PRIVATE).getString("lang", ""); }
+
+        @JavascriptInterface
+        public void setLang(String l) {
+            if (l.equals("mg") || l.equals("fr") || l.equals("en"))
+                getSharedPreferences("nambs", MODE_PRIVATE).edit().putString("lang", l).apply();
+        }
+
+        @JavascriptInterface
+        public void ackToast() { Job.toast = ""; }
 
         @JavascriptInterface
         public void play(String track) {
@@ -196,7 +209,7 @@ public class MainActivity extends Activity {
                     playing = track;
                 } catch (Exception e) {
                     stopPlayer();
-                    toast("Tsy azo henoina : " + e.getMessage());
+                    Job.toast = "playFail:" + e.getMessage();
                 }
             }
         }
@@ -219,9 +232,9 @@ public class MainActivity extends Activity {
                 // un nouveau lancement est refusé tant que l'ancien n'a pas fini
                 if (state.equals("ready") && SeparationService.isBusy()) state = "running";
                 o.put("state", state).put("name", Job.name).put("duration", Job.durationMs)
-                        .put("phase", Job.cancel ? "Mampitsahatra…" : Job.phase)
+                        .put("phase", Job.cancel ? "cancel" : Job.phase)
                         .put("done", Job.done).put("total", Job.total)
-                        .put("preview", Job.preview).put("message", Job.message);
+                        .put("preview", Job.preview).put("mode", Job.mode).put("toast", Job.toast).put("message", Job.message);
                 long now = SystemClock.elapsedRealtime();
                 o.put("infer", Job.inferMs);
                 o.put("elapsed", state.equals("running") ? now - Job.startedAt : Job.elapsedMs);

@@ -3,6 +3,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -18,7 +21,7 @@ jobs:
       - name: Test DSP
         run: |
           mkdir -p /tmp/t
-          javac -d /tmp/t app/src/main/java/mg/nambs/instru/{Fft,Stft,Separator,Resampler}.java tests/CoreTest.java
+          javac -d /tmp/t app/src/main/java/mg/nambs/instru/{Fft,Stft,Separator,Resampler,FastMode}.java tests/CoreTest.java
           java -cp /tmp/t CoreTest
       - name: Download model
         run: |
@@ -30,6 +33,14 @@ jobs:
         run: gradle assembleDebug --no-daemon
       - name: Rename
         run: cp app/build/outputs/apk/debug/app-debug.apk NambsInstru.apk
+      - name: Publish release (permanent link)
+        if: github.ref_name == github.event.repository.default_branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag -y || true
+          gh release create latest NambsInstru.apk --target "$GITHUB_SHA" --title "Nambs Instru" \
+            --notes "Nambs Instru - build $(date -u +%Y-%m-%d) - $GITHUB_SHA"
       - uses: actions/upload-artifact@v4
         with:
           name: NambsInstru

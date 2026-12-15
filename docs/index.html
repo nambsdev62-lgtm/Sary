@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="mg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nambs Instru</title>
+<meta name="description" content="Nambs Instru : voix sy instru, tsy mila internet · voix et instru, sans internet · vocals and instrumental, offline">
+<style>
+:root{--bg:#0A0A12;--card:#14141F;--line:#262638;--text:#F5F4FF;--muted:#9A98B4;--a:#FC3D32;--b:#00A650;--glow:#2A1414}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(120% 50% at 50% -5%,var(--glow),var(--bg) 70%) fixed var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;transition:background .4s}
+.wrap{width:100%;max-width:520px;margin:0 auto;padding:0 20px;flex:1}
+nav{display:flex;justify-content:flex-end;gap:8px;padding:18px 0}
+nav button{font:600 13px inherit;font-family:inherit;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:30px;padding:7px 14px;cursor:pointer}
+nav button.on{color:#fff;border-color:var(--a)}
+.logo{width:76px;height:76px;border-radius:24px;margin:18px auto 22px;background:linear-gradient(135deg,var(--a),var(--b));display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 18px 40px -18px var(--a)}
+.logo i{width:6px;border-radius:6px;background:#fff}
+h1{font-size:34px;text-align:center;letter-spacing:.2px}
+.sub{text-align:center;color:var(--muted);margin:8px auto 0;max-width:380px}
+.bars{height:70px;display:flex;align-items:center;justify-content:center;gap:6px;margin:30px 0 10px}
+.bars i{width:7px;border-radius:7px;background:linear-gradient(var(--a),var(--b));height:var(--h);animation:bar 1.6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes bar{50%{height:calc(var(--h) * .35)}}
+.dl{display:block;text-align:center;text-decoration:none;color:#fff;font-weight:700;font-size:17px;padding:18px;border-radius:18px;margin-top:22px;background:linear-gradient(100deg,var(--a),var(--b));box-shadow:0 16px 36px -16px var(--a)}
+.dl:active{transform:scale(.98)}
+.meta{text-align:center;color:var(--muted);font-size:13px;margin-top:10px}
+.feats{display:grid;gap:12px;margin:34px 0 10px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.feat b{display:block;margin-bottom:2px}
+.feat span{color:var(--muted);font-size:14px}
+.how{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px;color:var(--muted);font-size:14px}
+.how b{color:var(--text)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:28px 20px 34px}
+footer b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <button data-l="mg">MG</button><button data-l="fr">FR</button><button data-l="en">EN</button>
+  </nav>
+  <div class="logo"><i style="height:16px"></i><i style="height:36px"></i><i style="height:24px"></i><i style="height:12px"></i></div>
+  <h1>Nambs Instru</h1>
+  <p class="sub" data-i="sub"></p>
+  <div class="bars">
+    <i style="--h:30%;--d:0s"></i><i style="--h:62%;--d:.12s"></i><i style="--h:100%;--d:.24s"></i><i style="--h:58%;--d:.36s"></i>
+    <i style="--h:84%;--d:.48s"></i><i style="--h:44%;--d:.6s"></i><i style="--h:70%;--d:.72s"></i>
+  </div>
+  <a class="dl" href="https://github.com/nambsdev62-lgtm/Sary/releases/latest/download/NambsInstru.apk" data-i="dl"></a>
+  <p class="meta" data-i="meta"></p>
+
+  <div class="feats">
+    <div class="feat"><b data-i="f1t"></b><span data-i="f1d"></span></div>
+    <div class="feat"><b data-i="f2t"></b><span data-i="f2d"></span></div>
+    <div class="feat"><b data-i="f3t"></b><span data-i="f3d"></span></div>
+  </div>
+  <div class="how" data-i="how"></div>
+</div>
+<footer><span data-i="by"></span> <b>Sitraka Nambinintsoa</b></footer>
+
+<script>
+const T = {
+ mg:{c:['#FC3D32','#00A650','#2A1414'],sub:'Esory ny feo, tazony ny instru. Mandeha ao amin\'ny téléphone ihany, tsy mila internet.',dl:'Alaivo ny app (APK)',meta:'Android 8 na mihoatra · maimaim-poana',
+  f1t:'Instru sy voix misaraka',f1d:'Mihaino, dia mitahiry ny piste tianao ho WAV.',
+  f2t:'Fanamboarana lalina na tsotra',f2d:'Lalina: vokatra tsara, ela kokoa. Tsotra: vetivety, kalitao ambany kokoa.',
+  f3t:'Tsy mila internet',f3d:'Tsy mivoaka ny téléphone ny hira-nao.',
+  how:'<b>Fametrahana:</b> ampidino ny APK, sokafy, dia manaova "Avelao ny fametrahana avy amin\'ity loharano ity" raha angatahin\'ny Android.',by:'Namboarin\'i'},
+ fr:{c:['#3B6BFF','#22C7E8','#101C40'],sub:'Retirez la voix, gardez l\'instru. Tout se passe sur votre téléphone, sans internet.',dl:'Télécharger l\'appli (APK)',meta:'Android 8 ou plus · gratuit',
+  f1t:'Instru et voix séparés',f1d:'Écoutez, puis enregistrez les pistes voulues en WAV.',
+  f2t:'Traitement approfondi ou rapide',f2d:'Approfondi : haute qualité, plus long. Rapide : quelques secondes, qualité inférieure.',
+  f3t:'Sans internet',f3d:'Vos morceaux ne quittent jamais votre téléphone.',
+  how:'<b>Installation :</b> téléchargez l\'APK, ouvrez-le, puis autorisez l\'installation depuis cette source si Android le demande.',by:'Créé par'},
+ en:{c:['#F59E0B','#F97316','#2B1D0B'],sub:'Remove the vocals, keep the instrumental. Everything runs on your phone, offline.',dl:'Download the app (APK)',meta:'Android 8 or newer · free',
+  f1t:'Instrumental and vocals, separated',f1d:'Listen, then save the tracks you want as WAV.',
+  f2t:'Deep or quick processing',f2d:'Deep: high quality, slower. Quick: a few seconds, lower quality.',
+  f3t:'Works offline',f3d:'Your songs never leave your phone.',
+  how:'<b>Installing:</b> download the APK, open it, then allow installs from this source if Android asks.',by:'Created by'}
+};
+function set(l){
+  const d=T[l],r=document.documentElement.style;
+  r.setProperty('--a',d.c[0]);r.setProperty('--b',d.c[1]);r.setProperty('--glow',d.c[2]);
+  document.documentElement.lang=l;
+  document.querySelectorAll('[data-i]').forEach(e=>{const v=d[e.dataset.i];e.dataset.i==='how'?e.innerHTML=v:e.textContent=v});
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));
+  try{localStorage.setItem('l',l)}catch(e){}
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>set(b.dataset.l));
+let l='mg';try{l=localStorage.getItem('l')||(navigator.language||'').slice(0,2)}catch(e){}
+set(T[l]?l:'mg');
+</script>
+</body>
+</html>

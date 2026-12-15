@@ -1,37 +1,33 @@
 # Nambs Instru
 
 App Android manasaraka **voix** sy **instru**, ao amin'ny téléphone ihany (tsy mila internet).
-Modèle : UVR-MDX-NET Inst HQ 3, avy amin'ny Ultimate Vocal Remover (Anjok07 sy aufr33).
-Android 8 farafahakeliny. APK eo amin'ny 90-100 Mo (tombana).
+Fiteny : Malagasy, Français, English. Namboarin'i **Sitraka Nambinintsoa**.
+Modèle (fanamboarana lalina) : UVR-MDX-NET Inst HQ 3, avy amin'ny Ultimate Vocal Remover.
+Android 8 farafahakeliny.
+
+## Rohy fampidinana mivantana
+
+Rehefa vita ny build ao amin'ny GitHub Actions, ho azo amin'ity rohy ity ny APK, ary tsy miova ny rohy :
+
+    https://github.com/nambsdev62-lgtm/Sary/releases/latest/download/NambsInstru.apk
+
+**Zava-dehibe :** tsy afaka midina amin'io rohy io ny olon-kafa raha **private** ny dépôt (hiseho 404).
+Ataovy **Public** ny dépôt : GitHub > Settings > General > Danger Zone > Change visibility.
+
+## Pejy fampidinana (tsy voatery)
+
+Misy pejy tsara tarehy ao amin'ny `docs/` (3 fiteny + bokotra fampidinana). Hampiasa azy :
+GitHub > Settings > **Pages** > Source : "Deploy from a branch" > Branch : `main` / dossier `/docs` > Save.
+Rohy hozaraina : https://nambsdev62-lgtm.github.io/Sary/
 
 ## Fandefasana avy amin'ny Termux
 
-1. Mamoròna dépôt vaovao **private** ao amin'ny GitHub : `NambsInstru` (tsy misy README).
-2. Ao amin'ny Termux :
+    cd ~ && rm -rf NambsInstru && unzip -q ~/storage/downloads/NambsInstru.zip
+    cd ~/Sary && cp -r ~/NambsInstru/. . && git add . && git commit -m "Nambs Instru" && git push
 
-```
-termux-setup-storage
-pkg install git unzip
-cd ~
-unzip ~/storage/downloads/NambsInstru.zip
-cd NambsInstru
-git init -b main
-git add .
-git commit -m "Nambs Instru"
-git remote add origin https://github.com/ANARANAO/NambsInstru.git
-git push -u origin main
-```
-
-Soloy ny anaranao ny `ANARANAO`. Rehefa mangataka password dia **token** GitHub no apetaka
-(mila permission `repo` sy `workflow`).
-
-## Fakana ny APK
-
-GitHub > dépôt > **Actions** > "Build APK" > run farany > **Artifacts** > `NambsInstru`.
-Zip izy io : sokafy dia apetraho ny `NambsInstru.apk`.
-
-Raha mena ny workflow, alefaso ahy ny log an'ilay étape tsy nety.
+Rehefa vita ny push : GitHub > **Actions** > "Build APK". Ny APK ho any amin'ny **Releases** (rohy etsy ambony).
 
 ## Fanamarihana
-- `app/debug.keystore` : mba ho azo atao "mise à jour" ny app. Tsy natao ho an'ny Play Store.
-- Ny modèle dia alain'ny workflow ho azy. Tsy voamariko ny licence-ny : hamarino aloha raha hozaraina amin'ny olona maro na hamidy ny app.
+- `app/debug.keystore` : mba ho azo atao "mise à jour" ny app. Raha **Public** ny dépôt, hitan'ny rehetra io fanalahidy io.
+  Tsy atao ho an'ny Play Store.
+- Ny modèle dia alain'ny workflow ho azy. Tsy voamariko ny licence-ny : hamarino aloha alohan'ny hizarana betsaka na hivarotana ny app.

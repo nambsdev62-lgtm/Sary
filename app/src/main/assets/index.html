@@ -3,148 +3,308 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Nambs Instru</title>
 <style>
-:root{--bg:#0B0B14;--card:#151524;--line:#26263C;--text:#F4F3FF;--muted:#9C9AB8;--a:#7C4DFF;--b:#22D3EE}
+:root{--bg:#0A0A12;--card:#14141F;--card2:#1A1A29;--line:#262638;--text:#F5F4FF;--muted:#9A98B4;
+  --a:#7C4DFF;--b:#22D3EE;--soft:rgba(124,77,255,.14);--glow:#241653}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(120% 60% at 50% -10%,#231650 0%,var(--bg) 70%) fixed var(--bg);color:var(--text);font:15px/1.45 system-ui,sans-serif;padding:20px 18px 32px;min-height:100vh;user-select:none}
-header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--a),var(--b));display:flex;align-items:center;justify-content:center;gap:3px}
-.logo i{width:3px;border-radius:3px;background:#fff}
-h1{font-size:19px;letter-spacing:.2px}
-header p{font-size:12px;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px}
+html,body{min-height:100%}
+body{background:radial-gradient(130% 55% at 50% -8%,var(--glow) 0%,var(--bg) 68%) fixed var(--bg);color:var(--text);
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;display:flex;flex-direction:column;min-height:100vh;transition:background .4s}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:16px 18px 12px;background:linear-gradient(var(--bg) 60%,transparent)}
+.logo{flex:none;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--a),var(--b));display:flex;align-items:center;justify-content:center;gap:3px;box-shadow:0 8px 22px -10px var(--a)}
+.logo i{width:3.5px;border-radius:3px;background:#fff}
+.brand{flex:1;min-width:0}
+h1{font-size:19px;letter-spacing:.2px;line-height:1.15}
+.brand p{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#langBtn{width:auto;margin:0;padding:8px 13px;border-radius:30px;font-size:13px;background:var(--card);border:1px solid var(--line);display:flex;gap:6px;align-items:center}
+main{flex:1;padding:6px 18px 8px}
+section{display:none;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:20px;margin-bottom:14px}
 .center{text-align:center}
-h2{font-size:21px;margin-bottom:6px}
+h2{font-size:22px;margin-bottom:6px;letter-spacing:.1px}
 .muted{color:var(--muted);font-size:13px}
-button{font:600 15px system-ui,sans-serif;border:0;border-radius:15px;padding:15px;width:100%;color:#fff;background:var(--line);margin-top:10px}
-button.main{background:linear-gradient(100deg,var(--a),#4F6BFF 55%,#1BB8D8);box-shadow:0 10px 28px -12px var(--a)}
-button.ghost{background:transparent;border:1px solid var(--line);color:var(--muted)}
-button:active{transform:scale(.98)}
+button{font:600 15px system-ui,sans-serif;border:0;border-radius:16px;padding:16px;width:100%;color:#fff;background:var(--card2);border:1px solid var(--line);margin-top:10px;transition:transform .12s,opacity .2s}
+button.main{border:0;background:linear-gradient(100deg,var(--a),var(--b));box-shadow:0 12px 30px -14px var(--a);font-size:16px}
+button.ghost{background:transparent;color:var(--muted)}
+button:active{transform:scale(.975)}
 button:disabled{opacity:.4;box-shadow:none}
-.drop{border:1.5px dashed #3B3766;border-radius:22px;padding:38px 20px;text-align:center}
-.wave{height:54px;display:flex;align-items:center;justify-content:center;gap:5px;margin-bottom:18px}
-.wave i{width:5px;border-radius:5px;background:linear-gradient(var(--a),var(--b));height:30%}
-.busy .wave i{animation:w 1s ease-in-out infinite}
-@keyframes w{50%{height:100%}}
-.file{display:flex;gap:13px;align-items:center}
-.note{flex:none;width:46px;height:46px;border-radius:14px;background:#211C41;display:flex;align-items:center;justify-content:center;font-size:21px;color:var(--b)}
+/* accueil */
+.hero{text-align:center;padding:26px 4px 8px}
+.bars{height:92px;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:22px}
+.bars i{width:7px;border-radius:7px;background:linear-gradient(var(--a),var(--b));height:var(--h);animation:bar 1.6s ease-in-out infinite;animation-delay:var(--d);opacity:.95}
+@keyframes bar{50%{height:calc(var(--h) * .35)}}
+.hero h2{font-size:27px;margin-bottom:8px}
+.hero .muted{font-size:14px;max-width:290px;margin:0 auto}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px 0 6px}
+.chips span{font-size:12px;font-weight:600;color:var(--b);background:var(--soft);border:1px solid var(--line);padding:5px 12px;border-radius:20px}
+/* choix du fichier / mode */
+.file{display:flex;gap:14px;align-items:center}
+.note{flex:none;width:48px;height:48px;border-radius:15px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--b)}
 .file b{display:block;word-break:break-word}
-.ring{width:190px;height:190px;border-radius:50%;margin:6px auto 18px;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--a) 0,var(--b) var(--p),var(--line) var(--p))}
-.ring div{width:162px;height:162px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700}
+.mode{display:flex;gap:14px;align-items:center;padding:16px;border-radius:19px;border:1.5px solid var(--line);background:var(--card);margin-bottom:10px;transition:border-color .2s,background .2s}
+.mode b{display:block;font-size:15px}
+.mode.on{border-color:var(--a);background:linear-gradient(var(--soft),var(--soft)),var(--card)}
+.dot{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid #4A4670;transition:border .15s}
+.mode.on .dot{border:7px solid var(--a)}
+.label{margin:8px 2px 10px;font-size:13px;color:var(--muted)}
+/* progression */
+.ring{width:196px;height:196px;border-radius:50%;margin:6px auto 20px;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--a) 0,var(--b) var(--p),var(--line) var(--p));box-shadow:0 0 50px -18px var(--a)}
+.ring div{width:166px;height:166px;border-radius:50%;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:700}
+.wave{height:34px;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:18px}
+.wave i{width:5px;border-radius:5px;background:linear-gradient(var(--a),var(--b));height:100%;animation:bar 1s ease-in-out infinite}
+/* résultat */
 .track{display:flex;align-items:center;gap:13px}
-.track .play{flex:none;width:52px;height:52px;border-radius:50%;margin:0;padding:0;background:linear-gradient(135deg,var(--a),var(--b))}
+.track .play{flex:none;width:54px;height:54px;border-radius:50%;margin:0;padding:0;border:0;background:linear-gradient(135deg,var(--a),var(--b));font-size:17px}
 .track .info{flex:1;min-width:0}
 .track input[type=range]{width:100%;accent-color:var(--a);margin-top:8px}
-.check{width:26px;height:26px;accent-color:var(--a)}
-.tag{display:inline-block;font-size:11px;font-weight:700;color:var(--b);border:1px solid #1D5763;border-radius:20px;padding:2px 10px;margin-bottom:10px}
+.check{flex:none;width:26px;height:26px;accent-color:var(--a)}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.4px;color:var(--b);border:1px solid var(--line);background:var(--soft);border-radius:20px;padding:3px 12px;margin-bottom:10px}
 .err{border-color:#6D2B45}
-section{display:none}
+/* langues */
+.langs{display:grid;gap:12px;margin-top:18px}
+.lang{display:flex;align-items:center;gap:15px;width:100%;text-align:left;padding:16px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);margin:0}
+.lang .flag{flex:none;width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;letter-spacing:.5px;background:linear-gradient(135deg,var(--x),var(--y));box-shadow:0 10px 24px -12px var(--x)}
+.lang b{display:block;font-size:17px}
+.lang.on{border-color:var(--x);background:linear-gradient(135deg,color-mix(in srgb,var(--x) 14%,transparent),transparent),var(--card)}
+.lang .ok{margin-left:auto;font-size:20px;color:var(--x);opacity:0}
+.lang.on .ok{opacity:1}
+/* pied */
+footer{padding:18px 18px calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--muted)}
+footer b{color:var(--text);font-weight:600}
+footer .line{width:36px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--a),var(--b));margin:0 auto 12px}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);max-width:88%;background:#222236;border:1px solid var(--line);color:#fff;padding:12px 18px;border-radius:16px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <header>
   <div class="logo"><i style="height:10px"></i><i style="height:22px"></i><i style="height:15px"></i><i style="height:8px"></i></div>
-  <div><h1>Nambs Instru</h1><p>Voix sy instru, tsy mila internet</p></div>
+  <div class="brand"><h1>Nambs Instru</h1><p data-i="tagline"></p></div>
+  <button id="langBtn" onclick="openLang()" aria-label="Language"><span>🌐</span><span id="langCode">MG</span></button>
 </header>
 
-<section id="idle">
-  <div class="drop">
-    <div class="wave"><i style="height:30%"></i><i style="height:65%"></i><i style="height:100%"></i><i style="height:55%"></i><i style="height:80%"></i><i style="height:40%"></i><i style="height:25%"></i></div>
-    <h2>Esory ny feo</h2>
-    <p class="muted">Misafidiana hira ao amin'ny téléphone</p>
-    <button class="main" onclick="Android.pick()">Misafidy audio</button>
+<main>
+<section id="lang">
+  <div class="center" style="padding-top:10px">
+    <h2 data-i="langTitle"></h2>
+    <p class="muted" data-i="langSub"></p>
   </div>
+  <div class="langs">
+    <button class="lang" data-l="mg" style="--x:#FC3D32;--y:#00A650" onclick="setLang('mg')"><span class="flag">MG</span><span><b>Malagasy</b><span class="muted">Teny gasy</span></span><span class="ok">✓</span></button>
+    <button class="lang" data-l="fr" style="--x:#3B6BFF;--y:#22C7E8" onclick="setLang('fr')"><span class="flag">FR</span><span><b>Français</b><span class="muted">Langue française</span></span><span class="ok">✓</span></button>
+    <button class="lang" data-l="en" style="--x:#F59E0B;--y:#F97316" onclick="setLang('en')"><span class="flag">EN</span><span><b>English</b><span class="muted">English language</span></span><span class="ok">✓</span></button>
+  </div>
+</section>
+
+<section id="idle">
+  <div class="hero">
+    <div class="bars">
+      <i style="--h:30%;--d:0s"></i><i style="--h:62%;--d:.12s"></i><i style="--h:100%;--d:.24s"></i><i style="--h:58%;--d:.36s"></i>
+      <i style="--h:84%;--d:.48s"></i><i style="--h:44%;--d:.6s"></i><i style="--h:70%;--d:.72s"></i><i style="--h:28%;--d:.84s"></i>
+    </div>
+    <h2 data-i="pickTitle"></h2>
+    <p class="muted" data-i="pickSub"></p>
+    <div class="chips"><span data-i="chip1"></span><span data-i="chip2"></span><span>WAV</span></div>
+  </div>
+  <button class="main" onclick="Android.pick()" data-i="pickBtn"></button>
 </section>
 
 <section id="ready">
   <div class="card file"><div class="note">♪</div><div><b class="fname"></b><span class="muted" id="dur"></span></div></div>
-  <button class="main" onclick="Android.start(false)">Sarahina ny hira manontolo</button>
-  <button onclick="Android.start(true)">Andramana 30 s</button>
-  <p class="muted center" style="margin-top:12px">Andramo aloha ny 30 s hahafantarana ny hafainganan'ny téléphone.</p>
-  <button class="ghost" onclick="Android.pick()">Audio hafa</button>
+  <p class="label" data-i="modeTitle"></p>
+  <div class="mode on" data-m="deep" onclick="setMode('deep')"><div class="dot"></div><div><b data-i="deepName"></b><span class="muted" data-i="deepDesc"></span></div></div>
+  <div class="mode" data-m="fast" onclick="setMode('fast')"><div class="dot"></div><div><b data-i="fastName"></b><span class="muted" data-i="fastDesc"></span></div></div>
+  <button class="main" onclick="go(false)" data-i="start"></button>
+  <button id="try" onclick="go(true)" data-i="try30"></button>
+  <p class="muted center" id="tryNote" style="margin-top:12px" data-i="try30note"></p>
+  <button class="ghost" onclick="Android.pick()" data-i="other"></button>
 </section>
 
-<section id="running" class="busy">
+<section id="running">
   <div class="card center">
     <div class="ring" id="ring" style="--p:0%"><div id="pct">0%</div></div>
     <h2 id="phase"></h2>
     <p class="muted fname"></p>
     <p class="muted" id="time" style="margin-top:8px"></p>
-    <div class="wave" style="margin:18px 0 0;height:34px"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i><i style="animation-delay:.6s"></i></div>
+    <div class="wave"><i></i><i style="animation-delay:.15s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.45s"></i><i style="animation-delay:.6s"></i></div>
   </div>
-  <p class="muted center">Azonao atao ny mampiasa app hafa mandritra izany.</p>
-  <button class="ghost" onclick="Android.cancel()">Ajanony</button>
+  <p class="muted center" data-i="bgNote"></p>
+  <button class="ghost" onclick="Android.cancel()" data-i="stop"></button>
 </section>
 
 <section id="done">
   <div class="center" style="margin-bottom:16px">
     <span class="tag" id="tag"></span>
-    <h2>Vita!</h2>
+    <h2 data-i="doneTitle"></h2>
     <p class="muted fname"></p>
     <p class="muted" id="took"></p>
   </div>
   <div class="card track" data-t="instru">
-    <button class="play" aria-label="Lecture instru">▶</button>
-    <div class="info"><b>Instru</b><input type="range" min="0" max="1000" value="0" aria-label="Position instru"></div>
-    <input type="checkbox" class="check" checked aria-label="Tehirizina instru">
+    <button class="play" aria-label="Play">▶</button>
+    <div class="info"><b data-i="instru"></b><input type="range" min="0" max="1000" value="0"></div>
+    <input type="checkbox" class="check" checked>
   </div>
   <div class="card track" data-t="voix">
-    <button class="play" aria-label="Lecture voix">▶</button>
-    <div class="info"><b>Voix</b><input type="range" min="0" max="1000" value="0" aria-label="Position voix"></div>
-    <input type="checkbox" class="check" aria-label="Tehirizina voix">
+    <button class="play" aria-label="Play">▶</button>
+    <div class="info"><b data-i="voice"></b><input type="range" min="0" max="1000" value="0"></div>
+    <input type="checkbox" class="check">
   </div>
-  <button class="main" id="save">Tehirizina ny voamarika</button>
-  <button id="full" onclick="Android.start(false)">Sarahina ny hira manontolo</button>
-  <button class="ghost" onclick="Android.pick()">Audio hafa</button>
+  <button class="main" id="save" data-i="save"></button>
+  <button id="full" onclick="go(false)" data-i="fullBtn"></button>
+  <button class="ghost" onclick="Android.pick()" data-i="other"></button>
 </section>
 
 <section id="error">
-  <div class="card center err"><h2>Nisy olana</h2><p class="muted" id="msg"></p></div>
-  <button class="main" onclick="Android.start(false)">Andramo indray</button>
-  <button class="ghost" onclick="Android.pick()">Audio hafa</button>
+  <div class="card center err"><h2 data-i="errTitle"></h2><p class="muted" id="msg"></p></div>
+  <button class="main" onclick="go(false)" data-i="retry"></button>
+  <button class="ghost" onclick="Android.pick()" data-i="other"></button>
 </section>
+</main>
+
+<footer>
+  <div class="line"></div>
+  <span data-i="madeBy"></span> <b>Sitraka Nambinintsoa</b>
+</footer>
+<div id="toast"></div>
 
 <script>
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-function fmt(ms){const s=Math.round(ms/1000),m=Math.floor(s/60);return m?m+' min '+String(s%60).padStart(2,'0')+' s':s+' s'}
-let last={};
-function render(){
-  const s=JSON.parse(Android.state());
-  if(!s.state)return;
-  if(s.state!==last.state){$$('section').forEach(e=>e.style.display=e.id===s.state?'block':'none');scrollTo(0,0)}
-  last=s;
-  $$('.fname').forEach(e=>e.textContent=s.name);
-  $('#dur').textContent=s.duration?fmt(s.duration):'';
-  if(s.state==='running'){
-    const p=s.total?Math.floor(100*s.done/s.total):0;
-    $('#ring').style.setProperty('--p',p+'%');
-    $('#pct').textContent=p+'%';
-    $('#phase').textContent=s.phase;
-    $('#time').textContent='Lasa: '+fmt(s.elapsed)+(s.remaining>=0?' · Sisa: ~'+fmt(s.remaining):'');
+
+/* ---------- Fiteny / langues / languages ---------- */
+const THEME = {
+  mg: {a:'#FC3D32', b:'#00A650', glow:'#2A1414', soft:'rgba(252,61,50,.14)'},
+  fr: {a:'#3B6BFF', b:'#22C7E8', glow:'#101C40', soft:'rgba(59,107,255,.15)'},
+  en: {a:'#F59E0B', b:'#F97316', glow:'#2B1D0B', soft:'rgba(245,158,11,.14)'}
+};
+const L = {
+  mg: {
+    tagline:'Voix sy instru, tsy mila internet', langTitle:'Safidio ny fiteny', langSub:'Azo ovaina amin\'ny fotoana rehetra.',
+    pickTitle:'Esory ny feo', pickSub:'Misafidiana hira ao amin\'ny téléphone, dia hosarahina ny feo sy ny instru.',
+    chip1:'Tsy mila internet', chip2:'Instru + Voix', pickBtn:'Misafidy audio',
+    modeTitle:'Misafidiana karazana fanamboarana :', deepName:'Fanamboarana lalina', deepDesc:'Vokatra tsara · ela kokoa (~30 min)',
+    fastName:'Fanamboarana tsotra', fastDesc:'Vetivety · vokatra ambany kalitao', start:'Atombohy', try30:'Andramana 30 s',
+    try30note:'Andramo aloha ny 30 s hahafantarana ny hafainganan\'ny téléphone.', other:'Audio hafa',
+    read:'Mamaky ny audio…', model:'Manomana ny modèle…', sep:'Manasaraka ny feo…', wait:'Manomana…', cancel:'Mampitsahatra…',
+    elapsed:'Lasa', left:'Sisa', bgNote:'Azonao atao ny mampiasa app hafa mandritra izany.', stop:'Ajanony',
+    doneTitle:'Vita!', tagTry:'ANDRANA 30 S', tagDeep:'LALINA · HIRA MANONTOLO', tagFast:'TSOTRA · VETIVETY',
+    took:'Naharitra', fullEst:'hira manontolo', instru:'Instru', voice:'Voix', save:'Tehirizina ny voamarika', fullBtn:'Sarahina ny hira manontolo',
+    errTitle:'Nisy olana', retry:'Andramo indray',
+    errNoAudio:'Tsy misy audio ao amin\'io fichier io.', errDecode:'Tsy voavaky ilay audio.',
+    errMem:'Tsy ampy ny mémoire. Akatony ny app hafa dia andramo indray.', errModel:'Tsy voaomana ny modèle.',
+    saved:'Voatahiry ao amin\'ny Music/NambsInstru', saveFail:'Tsy voatahiry', playFail:'Tsy azo henoina', madeBy:'Namboarin\'i'
+  },
+  fr: {
+    tagline:'Voix et instru, sans internet', langTitle:'Choisissez la langue', langSub:'Modifiable à tout moment.',
+    pickTitle:'Retirez la voix', pickSub:'Choisissez un morceau sur votre téléphone : la voix et l\'instru seront séparés.',
+    chip1:'Sans internet', chip2:'Instru + Voix', pickBtn:'Choisir un audio',
+    modeTitle:'Choisissez le mode de traitement :', deepName:'Traitement approfondi', deepDesc:'Haute qualité · plus long (~30 min)',
+    fastName:'Traitement rapide', fastDesc:'Très rapide · qualité inférieure', start:'Démarrer', try30:'Essai de 30 s',
+    try30note:'Essayez d\'abord 30 s pour connaître la vitesse de votre téléphone.', other:'Autre audio',
+    read:'Lecture de l\'audio…', model:'Préparation du modèle…', sep:'Séparation en cours…', wait:'Préparation…', cancel:'Arrêt en cours…',
+    elapsed:'Écoulé', left:'Restant', bgNote:'Vous pouvez utiliser d\'autres applis pendant ce temps.', stop:'Arrêter',
+    doneTitle:'Terminé !', tagTry:'ESSAI 30 S', tagDeep:'APPROFONDI · MORCEAU ENTIER', tagFast:'RAPIDE',
+    took:'Durée', fullEst:'morceau entier', instru:'Instru', voice:'Voix', save:'Enregistrer la sélection', fullBtn:'Traiter le morceau entier',
+    errTitle:'Un problème est survenu', retry:'Réessayer',
+    errNoAudio:'Ce fichier ne contient pas d\'audio.', errDecode:'Impossible de lire l\'audio.',
+    errMem:'Mémoire insuffisante. Fermez les autres applis puis réessayez.', errModel:'Préparation du modèle impossible.',
+    saved:'Enregistré dans Music/NambsInstru', saveFail:'Échec de l\'enregistrement', playFail:'Lecture impossible', madeBy:'Créé par'
+  },
+  en: {
+    tagline:'Vocals and instrumental, offline', langTitle:'Choose your language', langSub:'You can change it anytime.',
+    pickTitle:'Remove the vocals', pickSub:'Pick a song on your phone: the vocals and instrumental will be separated.',
+    chip1:'Works offline', chip2:'Instrumental + Vocals', pickBtn:'Choose audio',
+    modeTitle:'Choose the processing mode:', deepName:'Deep processing', deepDesc:'High quality · slower (~30 min)',
+    fastName:'Quick processing', fastDesc:'Very fast · lower quality', start:'Start', try30:'30 s test',
+    try30note:'Try 30 s first to see how fast your phone is.', other:'Another file',
+    read:'Reading audio…', model:'Preparing the model…', sep:'Separating…', wait:'Getting ready…', cancel:'Stopping…',
+    elapsed:'Elapsed', left:'Left', bgNote:'You can use other apps in the meantime.', stop:'Stop',
+    doneTitle:'Done!', tagTry:'30 S TEST', tagDeep:'DEEP · FULL SONG', tagFast:'QUICK',
+    took:'Took', fullEst:'full song', instru:'Instrumental', voice:'Vocals', save:'Save selection', fullBtn:'Process the full song',
+    errTitle:'Something went wrong', retry:'Try again',
+    errNoAudio:'This file has no audio.', errDecode:'Couldn\'t read the audio.',
+    errMem:'Not enough memory. Close other apps and try again.', errModel:'Couldn\'t prepare the model.',
+    saved:'Saved to Music/NambsInstru', saveFail:'Couldn\'t save', playFail:'Couldn\'t play', madeBy:'Created by'
   }
-  if(s.state==='done'){
-    $('#tag').textContent=s.preview?'ANDRANA 30 S':'HIRA MANONTOLO';
-    $('#full').style.display=s.preview?'block':'none';
-    let t='Naharitra '+fmt(s.elapsed);
+};
+let lang = 'mg', mode = 'deep', showLang = false, hadLang = false, lastView = '', cur = '';
+const t = k => (L[lang] && L[lang][k]) || L.mg[k] || k;
+
+function applyLang() {
+  const th = THEME[lang], r = document.documentElement.style;
+  r.setProperty('--a', th.a); r.setProperty('--b', th.b); r.setProperty('--glow', th.glow); r.setProperty('--soft', th.soft);
+  document.documentElement.lang = lang;
+  $$('[data-i]').forEach(e => e.textContent = t(e.dataset.i));
+  $('#langCode').textContent = lang.toUpperCase();
+  $$('.lang').forEach(e => e.classList.toggle('on', e.dataset.l === lang));
+}
+function setLang(l) { lang = l; hadLang = true; try { Android.setLang(l) } catch (e) {} applyLang(); showLang = false; render(); }
+function openLang() { showLang = true; render(); }
+function setMode(m) {
+  mode = m;
+  $$('.mode').forEach(e => e.classList.toggle('on', e.dataset.m === m));
+  $('#try').style.display = $('#tryNote').style.display = m === 'deep' ? 'block' : 'none';
+}
+function go(p) { Android.start(mode, p) }
+
+function fmt(ms) { const s = Math.round(ms / 1000), m = Math.floor(s / 60); return m ? m + ' min ' + String(s % 60).padStart(2, '0') + ' s' : s + ' s' }
+let toastTimer;
+function toast(msg) { const e = $('#toast'); e.textContent = msg; e.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => e.classList.remove('show'), 3200) }
+
+function render() {
+  const s = JSON.parse(Android.state());
+  if (!s.state) return;
+  const view = showLang ? 'lang' : s.state;
+  if (view !== lastView) { $$('section').forEach(e => e.style.display = e.id === view ? 'block' : 'none'); scrollTo(0, 0); lastView = view }
+  $('#langBtn').style.visibility = showLang && !hadLang ? 'hidden' : 'visible';
+  cur = s.current;
+  if (s.toast) {
+    const [k, ...rest] = s.toast.split(':'), d = rest.join(':');
+    toast(t(k) + (d ? ' : ' + d : '')); Android.ackToast();
+  }
+  $$('.fname').forEach(e => e.textContent = s.name);
+  $('#dur').textContent = s.duration ? fmt(s.duration) : '';
+  if (s.state !== 'ready' && s.mode && s.mode !== mode) setMode(s.mode);
+  if (s.state === 'running') {
+    const p = s.total ? Math.floor(100 * s.done / s.total) : 0;
+    $('#ring').style.setProperty('--p', p + '%');
+    $('#pct').textContent = p + '%';
+    $('#phase').textContent = t(s.phase);
+    $('#time').textContent = t('elapsed') + ': ' + fmt(s.elapsed) + (s.remaining >= 0 ? ' · ' + t('left') + ': ~' + fmt(s.remaining) : '');
+  }
+  if (s.state === 'done') {
+    $('#tag').textContent = s.preview ? t('tagTry') : (s.mode === 'fast' ? t('tagFast') : t('tagDeep'));
+    $('#full').style.display = s.preview ? 'block' : 'none';
+    let x = t('took') + ' ' + fmt(s.elapsed);
     // 254976 : échantillons traités par bloc
-    if(s.preview&&s.duration>30000&&s.total)t+=' · hira manontolo: ~'+fmt(s.infer/s.total*Math.ceil(s.duration*44.1/254976));
-    $('#took').textContent=t;
-    $$('.track').forEach(c=>{
-      const k=c.dataset.t,r=c.querySelector('input[type=range]');
-      c.querySelector('.play').textContent=s.playing===k?'❚❚':'▶';
-      if(document.activeElement!==r)r.value=s.current===k?s.position*1000:0;
+    if (s.preview && s.duration > 30000 && s.total && s.infer)
+      x += ' · ' + t('fullEst') + ': ~' + fmt(s.infer / s.total * Math.ceil(s.duration * 44.1 / 254976));
+    $('#took').textContent = x;
+    $$('.track').forEach(c => {
+      const k = c.dataset.t, r = c.querySelector('input[type=range]');
+      c.querySelector('.play').textContent = s.playing === k ? '❚❚' : '▶';
+      if (document.activeElement !== r) r.value = s.current === k ? s.position * 1000 : 0;
     });
   }
-  if(s.state==='error')$('#msg').textContent=s.message;
+  if (s.state === 'error') $('#msg').textContent = L.mg[s.message] ? t(s.message) : s.message;
 }
-$$('.track').forEach(c=>{
-  const k=c.dataset.t,r=c.querySelector('input[type=range]');
-  c.querySelector('.play').onclick=()=>{Android.play(k);render()};
-  r.onchange=()=>{if(last.current!==k)Android.play(k);Android.seek(r.value/1000);r.blur()};
-  c.querySelector('.check').onchange=()=>$('#save').disabled=!$$('.check').some(x=>x.checked);
+
+$$('.track').forEach(c => {
+  const k = c.dataset.t, r = c.querySelector('input[type=range]');
+  c.querySelector('.play').onclick = () => { Android.play(k); render() };
+  r.onchange = () => { if (cur !== k) Android.play(k); Android.seek(r.value / 1000); r.blur() };
+  c.querySelector('.check').onchange = () => $('#save').disabled = !$$('.check').some(x => x.checked);
 });
-$('#save').onclick=()=>Android.save($$('.track').filter(c=>c.querySelector('.check').checked).map(c=>c.dataset.t).join(','));
-render();setInterval(render,500);
+$('#save').onclick = () => Android.save($$('.track').filter(c => c.querySelector('.check').checked).map(c => c.dataset.t).join(','));
+
+/* démarrage : première ouverture = choix de la langue */
+(function () {
+  let saved = '';
+  try { saved = Android.lang() } catch (e) {}
+  if (L[saved]) { lang = saved; hadLang = true } else showLang = true;
+  applyLang(); setMode('deep'); render(); setInterval(render, 500);
+})();
 </script>
 </body>
 </html>

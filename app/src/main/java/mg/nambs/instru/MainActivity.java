@@ -33,7 +33,7 @@ public class MainActivity extends Activity {
     private WebView web;
     private MediaPlayer player;
     private String playing = "";
-    private String pendingSave = null;
+    private String pendingSave = null, pendingVideo = null;
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -78,14 +78,17 @@ public class MainActivity extends Activity {
         try (Cursor c = getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (c != null && c.moveToFirst()) name = c.getString(0);
         } catch (Exception ignored) { }
+        boolean video = false;
         MediaMetadataRetriever m = new MediaMetadataRetriever();
         try {
             m.setDataSource(this, uri);
+            video = "yes".equals(m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO));
             duration = Long.parseLong(m.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION));
         } catch (Exception ignored) {
         } finally {
             try { m.release(); } catch (Exception ignored) { }
         }
+        Job.isVideo = video;
         Job.uri = uri;
         Job.name = name;
         Job.durationMs = duration;
@@ -94,8 +97,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
-        if (request == 3 && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED
-                && pendingSave != null) save(pendingSave);
+        boolean granted = results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED;
+        if (request == 3 && granted && pendingSave != null) save(pendingSave);
+        if (request == 4 && granted && pendingVideo != null) startVideo(pendingVideo);
     }
 
     private void save(String which) {
@@ -108,8 +112,7 @@ public class MainActivity extends Activity {
         pendingSave = null;
         new Thread(() -> {
             try {
-                String base = Job.name.replaceAll("\\.[^.]*$", "").replaceAll("[\\\\/:*?\"<>|]", " ").trim();
-                if (base.isEmpty()) base = "audio";
+                String base = baseName();
                 for (String track : which.split(",")) {
                     if (!track.equals("instru") && !track.equals("voix")) continue;
                     export(new File(getCacheDir(), track + ".wav"),
@@ -120,6 +123,66 @@ public class MainActivity extends Activity {
                 Job.toast = "saveFail:" + e.getMessage();
             }
         }).start();
+    }
+
+    private String baseName() {
+        String base = Job.name.replaceAll("\\.[^.]*$", "").replaceAll("[\\\\/:*?\"<>|]", " ").trim();
+        return base.isEmpty() ? "audio" : base;
+    }
+
+    private void startVideo(String track) {
+        if (!Job.isVideo || Job.preview || Job.exporting || !Job.state.equals("done")) return;
+        if (!track.equals("instru") && !track.equals("voix")) return;
+        if (Build.VERSION.SDK_INT < 29
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            pendingVideo = track;
+            requestPermissions(new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE}, 4);
+            return;
+        }
+        pendingVideo = null;
+        Job.exporting = true;
+        Job.exportPct = 0;
+        Job.cancel = false;
+        web.setKeepScreenOn(true);
+        final Uri source = Job.uri;
+        new Thread(() -> {
+            File tmp = new File(getCacheDir(), "export.mp4");
+            try {
+                tmp.delete();
+                VideoExport.export(this, source, new File(getCacheDir(), track + ".wav"), tmp, p -> Job.exportPct = p);
+                exportVideo(tmp, baseName() + " - " + (track.equals("voix") ? "voix" : "instru") + ".mp4");
+                Job.toast = "savedVideo";
+            } catch (Throwable e) {
+                String msg = e.getMessage();
+                Job.toast = "videoFail:" + (msg == null ? e.getClass().getSimpleName() : msg);
+            } finally {
+                tmp.delete();
+                Job.exporting = false;
+                runOnUiThread(() -> web.setKeepScreenOn(false));
+            }
+        }).start();
+    }
+
+    private void exportVideo(File src, String name) throws Exception {
+        if (Build.VERSION.SDK_INT >= 29) {
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.Video.Media.DISPLAY_NAME, name);
+            v.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
+            v.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/NambsInstru");
+            Uri dest = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+            if (dest == null) throw new Exception("MediaStore");
+            try (InputStream in = new FileInputStream(src); OutputStream out = getContentResolver().openOutputStream(dest)) {
+                copy(in, out);
+            }
+        } else {
+            File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), "NambsInstru");
+            dir.mkdirs();
+            File dest = new File(dir, name);
+            try (InputStream in = new FileInputStream(src); OutputStream out = new FileOutputStream(dest)) {
+                copy(in, out);
+            }
+            MediaScannerConnection.scanFile(this, new String[]{dest.getPath()}, null, null);
+        }
     }
 
     private void export(File src, String name) throws Exception {
@@ -223,6 +286,9 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void saveVideo(String track) { runOnUiThread(() -> startVideo(track)); }
+
+        @JavascriptInterface
         public void save(String which) { runOnUiThread(() -> MainActivity.this.save(which)); }
 
         @JavascriptInterface
@@ -235,7 +301,7 @@ public class MainActivity extends Activity {
                 o.put("state", state).put("name", Job.name).put("duration", Job.durationMs)
                         .put("phase", Job.cancel ? "cancel" : Job.phase)
                         .put("done", Job.done).put("total", Job.total)
-                        .put("preview", Job.preview).put("mode", Job.mode).put("toast", Job.toast).put("message", Job.message);
+                        .put("preview", Job.preview).put("mode", Job.mode).put("toast", Job.toast).put("video", Job.isVideo).put("exporting", Job.exporting).put("exportPct", Job.exportPct).put("message", Job.message);
                 long now = SystemClock.elapsedRealtime();
                 o.put("infer", Job.inferMs);
                 o.put("elapsed", state.equals("running") ? now - Job.startedAt : Job.elapsedMs);

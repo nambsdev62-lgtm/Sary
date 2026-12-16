@@ -3,6 +3,7 @@
 App Android manasaraka **voix** sy **instru**, ao amin'ny téléphone ihany (tsy mila internet).
 Fiteny : Malagasy, Français, English. Namboarin'i **Sitraka Nambinintsoa**.
 Azo ampiasaina ny **audio** (MP3, WAV, M4A...) sy ny **video** (MP4...) : alaina ny feo ao anatiny.
+Raha video no nafafy, afaka tehirizina ho **video vaovao** (sary tany am-boalohany + instru na feo, MP4 ao amin'ny `Movies/NambsInstru`) na ho audio (`Music/NambsInstru`). Ny sary dia tsy averina encodé (copie fotsiny); AAC 128 kbps no feo. Raha tsy mety ny codec an'ilay video (oh: WebM/VP9), tehirizo ho audio.
 
 Fanamboarana roa :
 - **Lalina** : UVR-MDX-NET Inst HQ 3 (Ultimate Vocal Remover). Vokatra tsara, ela (~30 min).

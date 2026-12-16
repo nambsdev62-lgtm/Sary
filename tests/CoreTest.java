@@ -112,6 +112,23 @@ public class CoreTest {
         System.out.printf("      erreur max instru %.2e, voix %.2e%n", worst[0], worst[1]);
         check(worst[0] < 2e-4 && worst[1] < 2e-4, "tsotra : reconstruction des deux pistes (3 blocs)");
 
+        // 4b. Alternance image / son : ordre croissant et tout est écrit
+        final java.util.List<String> order = new java.util.ArrayList<>();
+        final int[] vi = {0}, au = {0};
+        final long[] lastV = {-1}, lastA = {-1};
+        boolean fine = Interleaver.run(new Interleaver.Video() {
+            public long time() { return vi[0] < 300 ? vi[0] * 33_333L : -1; }
+            public void copy() { lastV[0] = vi[0] * 33_333L; order.add("v"); vi[0]++; }
+        }, new Interleaver.Audio() {
+            public long pump() { if (au[0] >= 430) return -1; long p = au[0] * 23_220L; lastA[0] = p; order.add("a"); au[0]++; return p; }
+        }, 1_000_000L, () -> false);
+        boolean sorted = true;
+        long av = 0, aa = 0;   // contrôle : l'écart entre les deux pistes reste <= ~1 s + 1 trame
+        int iv = 0, ia = 0; double drift = 0;
+        for (String o : order) { if (o.equals("v")) av = iv++ * 33_333L; else aa = ia++ * 23_220L; drift = Math.max(drift, Math.abs(av - aa)); }
+        check(fine && vi[0] == 300 && au[0] == 430, "alternance : 300 images et 430 blocs audio écrits");
+        check(drift <= 1_100_000, "alternance : écart image/son " + (long) drift + " us");
+
         // 5. Rééchantillonnage 48000 -> 44100
         final int[] m = {0};
         final double[] e = {0};

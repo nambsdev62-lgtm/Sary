@@ -84,6 +84,9 @@ body.langview main{display:flex;flex-direction:column;justify-content:center}
 footer{padding:18px 18px calc(22px + env(safe-area-inset-bottom));text-align:center;font-size:12px;color:var(--muted)}
 footer b{color:var(--text);font-weight:600}
 footer .line{width:36px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--a),var(--b));margin:0 auto 12px}
+#overlay{position:fixed;inset:0;background:rgba(5,5,10,.9);display:none;align-items:center;justify-content:center;z-index:20;text-align:center;padding:30px}
+.spin{width:56px;height:56px;border-radius:50%;border:5px solid var(--line);border-top-color:var(--a);animation:sp 1s linear infinite;margin:0 auto 20px}
+@keyframes sp{to{transform:rotate(360deg)}}
 #toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);max-width:88%;background:#222236;border:1px solid var(--line);color:#fff;padding:12px 18px;border-radius:16px;font-size:14px;opacity:0;pointer-events:none;transition:.3s;z-index:9;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
@@ -166,6 +169,11 @@ footer .line{width:36px;height:3px;border-radius:3px;background:linear-gradient(
     <input type="checkbox" class="check">
   </div>
   <button class="main" id="save" data-i="save"></button>
+  <div id="vidbox" style="display:none">
+    <p class="label" data-i="vidTitle"></p>
+    <button onclick="Android.saveVideo('instru')" data-i="vidInstru"></button>
+    <button onclick="Android.saveVideo('voix')" data-i="vidVoice"></button>
+  </div>
   <button id="full" onclick="go(false)" data-i="fullBtn"></button>
   <button class="ghost" onclick="Android.pick()" data-i="other"></button>
 </section>
@@ -181,6 +189,7 @@ footer .line{width:36px;height:3px;border-radius:3px;background:linear-gradient(
   <div class="line"></div>
   <span data-i="madeBy"></span> <b>Sitraka Nambinintsoa</b>
 </footer>
+<div id="overlay"><div><div class="spin"></div><h2 data-i="exporting"></h2><p class="muted" id="opct"></p></div></div>
 <div id="toast"></div>
 
 <script>
@@ -196,7 +205,7 @@ const L = {
   mg: {
     tagline:'Voix sy instru, tsy mila internet', langTitle:'Safidio ny fiteny', langSub:'Azo ovaina amin\'ny fotoana rehetra.',
     pickTitle:'Esory ny feo', pickSub:'Misafidiana hira na video ao amin\'ny téléphone, dia hosarahina ny feo sy ny instru.',
-    chip1:'Tsy mila internet', chip2:'Instru + Voix', pickBtn:'Misafidy audio na video', chip3:'Audio sy Video', cont:'Tohizo',
+    chip1:'Tsy mila internet', chip2:'Instru + Voix', pickBtn:'Misafidy audio na video', chip3:'Audio sy Video', cont:'Tohizo', vidTitle:'Tehirizina ho video :', vidInstru:'Video + instru', vidVoice:'Video + voix', exporting:'Mamorona ny video…', savedVideo:'Voatahiry ao amin\'ny Movies/NambsInstru', videoFail:'Tsy vita ny video', errVideoCodec:'Tsy azo atao ho video ity karazana video ity. Tehirizo ho audio.', errNoVideo:'Tsy misy sary ao amin\'io fichier io.',
     modeTitle:'Misafidiana karazana fanamboarana :', deepName:'Fanamboarana lalina', deepDesc:'Vokatra tsara · ela kokoa (~30 min)',
     fastName:'Fanamboarana tsotra', fastDesc:'Vetivety · vokatra ambany kalitao', start:'Atombohy', try30:'Andramana 30 s',
     try30note:'Andramo aloha ny 30 s hahafantarana ny hafainganan\'ny téléphone.', other:'Fichier hafa',
@@ -212,7 +221,7 @@ const L = {
   fr: {
     tagline:'Voix et instru, sans internet', langTitle:'Choisissez la langue', langSub:'Modifiable à tout moment.',
     pickTitle:'Retirez la voix', pickSub:'Choisissez un morceau ou une vidéo sur votre téléphone : la voix et l\'instru seront séparés.',
-    chip1:'Sans internet', chip2:'Instru + Voix', pickBtn:'Choisir un audio ou une vidéo', chip3:'Audio et vidéo', cont:'Continuer',
+    chip1:'Sans internet', chip2:'Instru + Voix', pickBtn:'Choisir un audio ou une vidéo', chip3:'Audio et vidéo', cont:'Continuer', vidTitle:'Enregistrer en vidéo :', vidInstru:'Vidéo + instru', vidVoice:'Vidéo + voix', exporting:'Création de la vidéo…', savedVideo:'Enregistré dans Movies/NambsInstru', videoFail:'Échec de la vidéo', errVideoCodec:'Ce type de vidéo ne peut pas être converti. Enregistrez en audio.', errNoVideo:'Ce fichier ne contient pas d\'image.',
     modeTitle:'Choisissez le mode de traitement :', deepName:'Traitement approfondi', deepDesc:'Haute qualité · plus long (~30 min)',
     fastName:'Traitement rapide', fastDesc:'Très rapide · qualité inférieure', start:'Démarrer', try30:'Essai de 30 s',
     try30note:'Essayez d\'abord 30 s pour connaître la vitesse de votre téléphone.', other:'Autre fichier',
@@ -228,7 +237,7 @@ const L = {
   en: {
     tagline:'Vocals and instrumental, offline', langTitle:'Choose your language', langSub:'You can change it anytime.',
     pickTitle:'Remove the vocals', pickSub:'Pick a song or a video on your phone: the vocals and instrumental will be separated.',
-    chip1:'Works offline', chip2:'Instrumental + Vocals', pickBtn:'Choose audio or video', chip3:'Audio & video', cont:'Continue',
+    chip1:'Works offline', chip2:'Instrumental + Vocals', pickBtn:'Choose audio or video', chip3:'Audio & video', cont:'Continue', vidTitle:'Save as video:', vidInstru:'Video + instrumental', vidVoice:'Video + vocals', exporting:'Creating the video…', savedVideo:'Saved to Movies/NambsInstru', videoFail:'Video failed', errVideoCodec:'This video type can\'t be converted. Save as audio instead.', errNoVideo:'This file has no picture.',
     modeTitle:'Choose the processing mode:', deepName:'Deep processing', deepDesc:'High quality · slower (~30 min)',
     fastName:'Quick processing', fastDesc:'Very fast · lower quality', start:'Start', try30:'30 s test',
     try30note:'Try 30 s first to see how fast your phone is.', other:'Another file',
@@ -283,7 +292,7 @@ function render() {
   cur = s.current;
   if (s.toast) {
     const [k, ...rest] = s.toast.split(':'), d = rest.join(':');
-    toast(t(k) + (d ? ' : ' + d : '')); Android.ackToast();
+    toast(t(k) + (d ? ' : ' + (L.mg[d] ? t(d) : d) : '')); Android.ackToast();
   }
   $$('.fname').forEach(e => e.textContent = s.name);
   $('#dur').textContent = s.duration ? fmt(s.duration) : '';
@@ -295,7 +304,10 @@ function render() {
     $('#phase').textContent = t(s.phase);
     $('#time').textContent = t('elapsed') + ': ' + fmt(s.elapsed) + (s.remaining >= 0 ? ' · ' + t('left') + ': ~' + fmt(s.remaining) : '');
   }
+  $('#overlay').style.display = s.exporting ? 'flex' : 'none';
+  if (s.exporting) $('#opct').textContent = s.exportPct + ' %';
   if (s.state === 'done') {
+    $('#vidbox').style.display = s.video && !s.preview ? 'block' : 'none';
     $('#tag').textContent = s.preview ? t('tagTry') : (s.mode === 'fast' ? t('tagFast') : t('tagDeep'));
     $('#full').style.display = s.preview ? 'block' : 'none';
     let x = t('took') + ' ' + fmt(s.elapsed);

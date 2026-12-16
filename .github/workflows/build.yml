@@ -21,7 +21,7 @@ jobs:
       - name: Test DSP
         run: |
           mkdir -p /tmp/t
-          javac -d /tmp/t app/src/main/java/mg/nambs/instru/{Fft,FftPow2,Stft,Separator,Resampler,Spleeter}.java tests/CoreTest.java
+          javac -d /tmp/t app/src/main/java/mg/nambs/instru/{Fft,FftPow2,Stft,Separator,Resampler,Spleeter,Interleaver}.java tests/CoreTest.java
           java -cp /tmp/t CoreTest
       - name: Download model
         run: |

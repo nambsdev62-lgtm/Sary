@@ -102,7 +102,17 @@ public class MainActivity extends Activity {
         if (request == 4 && granted && pendingVideo != null) startVideo(pendingVideo);
     }
 
+    /** Les résultats ont disparu (nettoyage du téléphone, données effacées) : on revient à l'accueil. */
+    private boolean gone() {
+        if (new File(getFilesDir(), "instru.wav").exists() && new File(getFilesDir(), "voix.wav").exists()) return false;
+        stopPlayer();
+        Job.state = "idle";
+        Job.toast = "errGone";
+        return true;
+    }
+
     private void save(String which) {
+        if (gone()) return;
         if (Build.VERSION.SDK_INT < 29
                 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
             pendingSave = which;
@@ -115,7 +125,7 @@ public class MainActivity extends Activity {
                 String base = baseName();
                 for (String track : which.split(",")) {
                     if (!track.equals("instru") && !track.equals("voix")) continue;
-                    export(new File(getCacheDir(), track + ".wav"),
+                    export(new File(getFilesDir(), track + ".wav"),
                             base + " - " + track + (Job.mode.equals("fast") ? " vetivety" : "") + (Job.preview ? " 30s" : "") + ".wav");
                 }
                 Job.toast = "saved";
@@ -132,6 +142,7 @@ public class MainActivity extends Activity {
 
     private void startVideo(String track) {
         if (!Job.isVideo || Job.preview || Job.exporting || !Job.state.equals("done")) return;
+        if (gone()) return;
         if (!track.equals("instru") && !track.equals("voix")) return;
         if (Build.VERSION.SDK_INT < 29
                 && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
@@ -149,7 +160,7 @@ public class MainActivity extends Activity {
             File tmp = new File(getCacheDir(), "export.mp4");
             try {
                 tmp.delete();
-                VideoExport.export(this, source, new File(getCacheDir(), track + ".wav"), tmp, p -> Job.exportPct = p);
+                VideoExport.export(this, source, new File(getFilesDir(), track + ".wav"), tmp, p -> Job.exportPct = p);
                 exportVideo(tmp, baseName() + " - " + (track.equals("voix") ? "voix" : "instru") + ".mp4");
                 Job.toast = "savedVideo";
             } catch (Throwable e) {
@@ -265,9 +276,10 @@ public class MainActivity extends Activity {
                         return;
                     }
                     if (!track.equals("instru") && !track.equals("voix")) return;
+                    if (gone()) return;
                     stopPlayer();
                     player = new MediaPlayer();
-                    player.setDataSource(new File(getCacheDir(), track + ".wav").getPath());
+                    player.setDataSource(new File(getFilesDir(), track + ".wav").getPath());
                     player.prepare();
                     player.start();
                     playing = track;

@@ -134,8 +134,8 @@ public class SeparationService extends Service {
                     try (OrtSession sv = fenv.createSession(modelFile("spleeter_vocals.onnx").getAbsolutePath(), options);
                          OrtSession sa = fenv.createSession(modelFile("spleeter_acc.onnx").getAbsolutePath(), options);
                          RandomAccessFile in = new RandomAccessFile(pcm, "r");
-                         Wav inst = new Wav(new File(getCacheDir(), "instru.wav"));
-                         Wav voc = new Wav(new File(getCacheDir(), "voix.wav"))) {
+                         Wav inst = new Wav(new File(getFilesDir(), "instru.wav"));
+                         Wav voc = new Wav(new File(getFilesDir(), "voix.wav"))) {
                         String nv = sv.getInputNames().iterator().next(), na = sa.getInputNames().iterator().next();
                         FloatBuffer buf = ByteBuffer.allocateDirect(2 * Spleeter.FRAMES * Spleeter.BINS * 4)
                                 .order(ByteOrder.nativeOrder()).asFloatBuffer();
@@ -174,8 +174,8 @@ public class SeparationService extends Service {
                 options.setCPUArenaAllocator(false);
                 try (OrtSession session = env.createSession(modelFile("model.onnx").getAbsolutePath(), options);
                      RandomAccessFile in = new RandomAccessFile(pcm, "r");
-                     Wav inst = new Wav(new File(getCacheDir(), "instru.wav"));
-                     Wav voc = new Wav(new File(getCacheDir(), "voix.wav"))) {
+                     Wav inst = new Wav(new File(getFilesDir(), "instru.wav"));
+                     Wav voc = new Wav(new File(getFilesDir(), "voix.wav"))) {
                     String inputName = session.getInputNames().iterator().next();
                     FloatBuffer tensorBuf = ByteBuffer.allocateDirect(Stft.TENSOR * 4)
                             .order(ByteOrder.nativeOrder()).asFloatBuffer();
